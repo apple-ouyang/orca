@@ -86,9 +86,10 @@ describe('resolveRuntimeCreatedWorktreeManualOrder', () => {
 
   it('places folder-project runtime creates below the primary folder workspace and persists companion anchor bumps', () => {
     const metaById: Record<string, WorktreeMeta> = {
-      'folder-1::/workspaces/notes': makeMeta({ manualOrder: 3000 }),
+      'folder-1::/workspaces/notes': makeMeta({ manualOrder: 2 }),
       'folder-1::/workspaces/notes::workspace:11111111-1111-4111-8111-111111111111': makeMeta({
-        manualOrder: 2999.5
+        // Adjacent representable ranks exercise the genuine anchor-bump fallback.
+        manualOrder: 2 - Number.EPSILON
       })
     }
     const writes: { id: string; manualOrder?: number }[] = []

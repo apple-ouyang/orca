@@ -148,12 +148,10 @@ export function planCreatedWorktreeManualOrder(args: {
     }
   }
 
-  const gap = anchor.rank - after.rank
-  if (gap > 1) {
-    const midpoint = after.rank + gap / 2
-    if (midpoint < anchor.rank && midpoint > after.rank) {
-      return { manualOrder: midpoint, companionUpdates: [] }
-    }
+  // Fractional ranks are valid until the midpoint rounds to an endpoint.
+  const midpoint = after.rank + (anchor.rank - after.rank) / 2
+  if (midpoint < anchor.rank && midpoint > after.rank) {
+    return { manualOrder: midpoint, companionUpdates: [] }
   }
 
   // Anchor sits at index 0: bump only the anchor upward to reopen a full stride in O(1) writes.
