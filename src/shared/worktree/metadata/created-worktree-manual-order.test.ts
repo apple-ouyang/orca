@@ -119,11 +119,31 @@ describe('planCreatedWorktreeManualOrder', () => {
     expect(ids.at(-1)).toBe('r1::/repo/wt-0')
   })
 
+  it.each([89, 89.5])(
+    'uses available rank space above %s without rewriting other workspaces',
+    (lower) => {
+      const siblings = [
+        { id: 'r::/main', isMainWorktree: true, manualOrder: 100 },
+        { id: 'r::/anchor', isMainWorktree: false, manualOrder: 90 },
+        { id: 'r::/next', isMainWorktree: false, manualOrder: lower }
+      ]
+      const plan = planCreatedWorktreeManualOrder({
+        siblings,
+        anchorWorktreeId: 'r::/anchor',
+        now: 10_000
+      })
+      expect(plan.companionUpdates).toEqual([])
+      expect(plan.manualOrder).toBeGreaterThan(lower)
+      expect(plan.manualOrder).toBeLessThan(90)
+    }
+  )
+
   it('reindexes the repo when the gap below a middle anchor collapses while preserving existing relative order', () => {
     const siblings: ManualOrderSiblingRow[] = [
       { id: 'r1::/repo', isMainWorktree: true, manualOrder: 3000 },
-      { id: 'r1::/repo/wt-a', isMainWorktree: false, manualOrder: 2000 },
-      { id: 'r1::/repo/wt-b', isMainWorktree: false, manualOrder: 1999.5 }
+      { id: 'r1::/repo/wt-a', isMainWorktree: false, manualOrder: 2 },
+      // No representable number lies strictly between these two ranks.
+      { id: 'r1::/repo/wt-b', isMainWorktree: false, manualOrder: 2 - Number.EPSILON }
     ]
 
     const plan = planCreatedWorktreeManualOrder({
